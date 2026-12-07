@@ -69,6 +69,8 @@ Target("Interop", () =>
 			"Clay__Clay_ErrorDataWrapper",
 			"Clay__Clay_ErrorHandlerWrapper",
 			"Clay__Clay_ClipElementConfigWrapper",
+			"Clay__Clay_AspectRatioElementConfigWrapper",
+			"Clay__Clay_TransitionElementConfigWrapper",
 			"Clay__StringArray",
 			"Clay__SuppressUnusedLatchDefinitionVariableWarning",
 		]),
@@ -76,15 +78,18 @@ Target("Interop", () =>
 		"--namespace Clay_cs",
 		"--methodClassName ClayInterop",
 		"--libraryPath Clay",
-		$"--file {clayH}",
-		$"--output {clayCs}",
+		$"--file \"{clayH}\"",
+		$"--output \"{clayCs}\"",
 	]);
 	Run("ClangSharpPInvokeGenerator", interopArgs, workingDirectory);
 
-	// ClangSharpPInvokeGenerator is adding a trailing '}' that breaks compilation
+	// Older ClangSharpPInvokeGenerator versions added an extra unbalanced trailing '}'
 	var text = File.ReadAllText(clayCs);
-	var idx = text.LastIndexOf('}');
-	text = text.Substring(0, idx);
+	if (text.Count(c => c == '}') > text.Count(c => c == '{'))
+	{
+		var idx = text.LastIndexOf('}');
+		if (idx >= 0) text = text.Substring(0, idx);
+	}
 
 	// fix naming
 	text = text.Replace("_size_e__Union", "ClaySizingUnion");
