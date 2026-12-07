@@ -1,3 +1,15 @@
+# 0.5.0
+- UPDATED CLAY: from `c13feb2` to `nicbarker/clay` `e6cc369` (Transition API + bug fixes)
+- Added: Transition API support (`Clay.EndLayout(float deltaTime = 0f)`, `Clay.EaseOut`, `Clay.EaseOutHandler`, `Clay.CreateTransitionHandler`, `Clay.CreateTransitionStateCallback`, `Clay_TransitionElementConfig.EaseOut`/`Create`/`WithEnter`/`WithExit`, `[Flags]` on `Clay_TransitionProperty`)
+- Added: Native AOT blittable transition handler function pointers (`delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, byte>`)
+- Added: `Clay.GetOpenElementId()`, `Clay.GetLayoutDimensions()`, `Clay.GetPointerState()`, `Clay.GetPointerOverIds()`
+- Added: Optional `void* userData` parameters on `Initialize`, `SetMeasureTextFunction`, `SetQueryScrollOffsetFunction`, and `ReadOnlySpan<byte>` (`u8` literal) overloads for `TextElement`, `Id`, `IdLocal` (from `Orcolom/Clay-cs#10`)
+- Fixed: Quoted ClangSharp paths and Zig `root_module` builder updates (from `Orcolom/Clay-cs#11`)
+
+# 0.4.1
+- Fixed: Native AOT reverse-P/Invoke crash by backing `bool` interop struct fields with `byte`
+- Configured `Hovrawl.Clay.Net` NuGet packaging and GitHub Packages publishing
+
 # 0.4.x - 2025-11-15
 - UPDATED CLAY: from 0.13.0 `b33ba4f` to 0.14.0 `c13feb2`
 - Fixed: MeasureTextDelegate now gets cached correctly to avoid being collected by Gc

@@ -183,3 +183,88 @@ public partial struct Clay_Dimensions
 		this.height = height;
 	}
 }
+
+public unsafe partial struct Clay_TransitionElementConfig
+{
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Clay_TransitionElementConfig EaseOut(
+		float duration,
+		Clay_TransitionProperty properties = Clay_TransitionProperty.CLAY_TRANSITION_PROPERTY_BOUNDING_BOX,
+		Clay_TransitionInteractionHandlingType interactionHandling = Clay_TransitionInteractionHandlingType.CLAY_TRANSITION_DISABLE_INTERACTIONS_WHILE_TRANSITIONING_POSITION)
+	{
+		return Create(Clay.EaseOutHandler, duration, properties, interactionHandling);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Clay_TransitionElementConfig Create(
+		delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, byte> handler,
+		float duration,
+		Clay_TransitionProperty properties = Clay_TransitionProperty.CLAY_TRANSITION_PROPERTY_BOUNDING_BOX,
+		Clay_TransitionInteractionHandlingType interactionHandling = Clay_TransitionInteractionHandlingType.CLAY_TRANSITION_DISABLE_INTERACTIONS_WHILE_TRANSITIONING_POSITION)
+	{
+		return new Clay_TransitionElementConfig
+		{
+			handler = handler,
+			duration = duration,
+			properties = properties,
+			interactionHandling = interactionHandling,
+		};
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Clay_TransitionElementConfig Create(
+		ClayTransitionHandlerDelegate handler,
+		float duration,
+		Clay_TransitionProperty properties = Clay_TransitionProperty.CLAY_TRANSITION_PROPERTY_BOUNDING_BOX,
+		Clay_TransitionInteractionHandlingType interactionHandling = Clay_TransitionInteractionHandlingType.CLAY_TRANSITION_DISABLE_INTERACTIONS_WHILE_TRANSITIONING_POSITION)
+	{
+		return Create(Clay.CreateTransitionHandler(handler), duration, properties, interactionHandling);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public readonly Clay_TransitionElementConfig WithEnter(
+		delegate* unmanaged[Cdecl]<Clay_TransitionData, Clay_TransitionProperty, Clay_TransitionData> setInitialState,
+		Clay_TransitionEnterTriggerType trigger = Clay_TransitionEnterTriggerType.CLAY_TRANSITION_ENTER_SKIP_ON_FIRST_PARENT_FRAME)
+	{
+		var copy = this;
+		copy.enter = new _enter_e__Struct
+		{
+			setInitialState = setInitialState,
+			trigger = trigger,
+		};
+		return copy;
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public readonly Clay_TransitionElementConfig WithEnter(
+		ClayTransitionStateDelegate setInitialState,
+		Clay_TransitionEnterTriggerType trigger = Clay_TransitionEnterTriggerType.CLAY_TRANSITION_ENTER_SKIP_ON_FIRST_PARENT_FRAME)
+	{
+		return WithEnter(Clay.CreateTransitionStateCallback(setInitialState), trigger);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public readonly Clay_TransitionElementConfig WithExit(
+		delegate* unmanaged[Cdecl]<Clay_TransitionData, Clay_TransitionProperty, Clay_TransitionData> setFinalState,
+		Clay_TransitionExitTriggerType trigger = Clay_TransitionExitTriggerType.CLAY_TRANSITION_EXIT_SKIP_WHEN_PARENT_EXITS,
+		Clay_ExitTransitionSiblingOrdering siblingOrdering = Clay_ExitTransitionSiblingOrdering.CLAY_EXIT_TRANSITION_ORDERING_UNDERNEATH_SIBLINGS)
+	{
+		var copy = this;
+		copy.exit = new _exit_e__Struct
+		{
+			setFinalState = setFinalState,
+			trigger = trigger,
+			siblingOrdering = siblingOrdering,
+		};
+		return copy;
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public readonly Clay_TransitionElementConfig WithExit(
+		ClayTransitionStateDelegate setFinalState,
+		Clay_TransitionExitTriggerType trigger = Clay_TransitionExitTriggerType.CLAY_TRANSITION_EXIT_SKIP_WHEN_PARENT_EXITS,
+		Clay_ExitTransitionSiblingOrdering siblingOrdering = Clay_ExitTransitionSiblingOrdering.CLAY_EXIT_TRANSITION_ORDERING_UNDERNEATH_SIBLINGS)
+	{
+		return WithExit(Clay.CreateTransitionStateCallback(setFinalState), trigger, siblingOrdering);
+	}
+}

@@ -21,10 +21,20 @@ public delegate void ClayOnHoverDelegate(Clay_ElementId id, Clay_PointerData dat
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 public unsafe delegate Clay_Vector2 ClayQueryScrollOffsetDelegate(uint elementId, void* userdata);
 
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public delegate byte ClayTransitionHandlerDelegate(Clay_TransitionCallbackArguments arguments);
+
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public delegate Clay_TransitionData ClayTransitionStateDelegate(Clay_TransitionData state, Clay_TransitionProperty properties);
+
 public static class Clay
 {
 	internal static readonly ClayStringCollection ClayStrings = new();
 	internal static readonly Dictionary<nint, ClayManagedContext> ClayContexts = new();
+	private static nint _easeOutHandlerPtr;
+#if !NET7_0_OR_GREATER
+	private static readonly ClayTransitionHandlerDelegate _easeOutFallbackDelegate = static args => ClayInterop.Clay_EaseOut(args) ? (byte)1 : (byte)0;
+#endif
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static int GetMaxElementCount()
@@ -259,6 +269,63 @@ public static class Clay
 	public static bool EaseOut(Clay_TransitionCallbackArguments arguments)
 	{
 		return ClayInterop.Clay_EaseOut(arguments);
+	}
+
+	/// <summary>
+	/// Native function pointer to Clay's built-in <c>Clay_EaseOut</c> transition handler.
+	/// </summary>
+	public static unsafe delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, byte> EaseOutHandler
+	{
+		get
+		{
+			var ptr = _easeOutHandlerPtr;
+			if (ptr == 0)
+			{
+#if NET7_0_OR_GREATER
+				var library = NativeLibrary.Load("Clay", typeof(Clay).Assembly, null);
+				ptr = NativeLibrary.GetExport(library, "Clay_EaseOut");
+#else
+				ptr = Marshal.GetFunctionPointerForDelegate(_easeOutFallbackDelegate);
+#endif
+				_easeOutHandlerPtr = ptr;
+			}
+
+			return (delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, byte>)ptr;
+		}
+	}
+
+	/// <summary>
+	/// Pins and caches a managed transition handler for the active Clay context and returns its unmanaged function pointer.
+	/// For zero-overhead Native AOT callbacks, prefer a static <c>[UnmanagedCallersOnly]</c> method returning <c>byte</c>.
+	/// </summary>
+	public static unsafe delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, byte> CreateTransitionHandler(
+		ClayTransitionHandlerDelegate handler)
+	{
+		if (handler is null) throw new ArgumentNullException(nameof(handler));
+		return (delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, byte>)GetOrPinTransitionCallback(handler);
+	}
+
+	/// <summary>
+	/// Pins and caches a managed transition enter/exit state callback for the active Clay context and returns its unmanaged function pointer.
+	/// For zero-overhead Native AOT callbacks, prefer a static <c>[UnmanagedCallersOnly]</c> method.
+	/// </summary>
+	public static unsafe delegate* unmanaged[Cdecl]<Clay_TransitionData, Clay_TransitionProperty, Clay_TransitionData> CreateTransitionStateCallback(
+		ClayTransitionStateDelegate callback)
+	{
+		if (callback is null) throw new ArgumentNullException(nameof(callback));
+		return (delegate* unmanaged[Cdecl]<Clay_TransitionData, Clay_TransitionProperty, Clay_TransitionData>)GetOrPinTransitionCallback(callback);
+	}
+
+	private static nint GetOrPinTransitionCallback<TDelegate>(TDelegate callback) where TDelegate : Delegate
+	{
+		var context = GetManagedContext();
+		if (!context.TransitionCallbacks.TryGetValue(callback, out var ptr))
+		{
+			ptr = Marshal.GetFunctionPointerForDelegate<TDelegate>(callback);
+			context.TransitionCallbacks[callback] = ptr;
+		}
+
+		return ptr;
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]

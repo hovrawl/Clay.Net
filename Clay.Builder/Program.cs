@@ -114,6 +114,16 @@ Target("Interop", () =>
 		},
 		System.Text.RegularExpressions.RegexOptions.Multiline);
 
+	// Keep unmanaged transition handler function pointers blittable for [UnmanagedCallersOnly] / Native AOT
+	text = text.Replace(
+		"delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, bool>",
+		"delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, byte>");
+
+	// Mark bitmask enum with [Flags]
+	text = text.Replace(
+		"public enum Clay_TransitionProperty",
+		"[Flags]" + Environment.NewLine + "public enum Clay_TransitionProperty");
+
 	File.WriteAllText(clayCs, text);
 });
 

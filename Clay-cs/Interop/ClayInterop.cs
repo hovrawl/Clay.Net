@@ -405,6 +405,7 @@ public enum Clay_TransitionState
     CLAY_TRANSITION_STATE_EXITING,
 }
 
+[Flags]
 public enum Clay_TransitionProperty
 {
     CLAY_TRANSITION_PROPERTY_NONE = 0,
@@ -472,7 +473,7 @@ public enum Clay_ExitTransitionSiblingOrdering : byte
 public unsafe partial struct Clay_TransitionElementConfig
 {
     [NativeTypeName("bool (*)(Clay_TransitionCallbackArguments)")]
-    public delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, bool> handler;
+    public delegate* unmanaged[Cdecl]<Clay_TransitionCallbackArguments, byte> handler;
 
     public float duration;
 

@@ -10,4 +10,5 @@ internal class ClayManagedContext
 	public ClayErrorDelegate ErrorHandler = null!;
 	public ClayQueryScrollOffsetDelegate QueryScrollOffset = null!;
 	public readonly List<ClayOnHoverDelegate> OnHover = [];
+	public readonly Dictionary<Delegate, nint> TransitionCallbacks = new();
 }
