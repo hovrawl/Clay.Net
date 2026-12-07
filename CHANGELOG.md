@@ -1,3 +1,8 @@
+# 0.5.1
+- Added: `Clay.HasActiveTransitions()` native export to check whether any transition in the current context is non-idle (for demand-driven frame scheduling)
+- Added: `Clay.ClearScrollContainers()` native export to clear accumulated scroll/clip container entries without reinitializing the arena or wiping transition state
+- Added: Zero-overhead Native AOT overloads for `Clay.Initialize` and `Clay.SetMeasureTextFunction` accepting `delegate* unmanaged[Cdecl]` function pointers
+
 # 0.5.0
 - UPDATED CLAY: from `c13feb2` to `nicbarker/clay` `e6cc369` (Transition API + bug fixes)
 - Added: Transition API support (`Clay.EndLayout(float deltaTime = 0f)`, `Clay.EaseOut`, `Clay.EaseOutHandler`, `Clay.CreateTransitionHandler`, `Clay.CreateTransitionStateCallback`, `Clay_TransitionElementConfig.EaseOut`/`Create`/`WithEnter`/`WithExit`, `[Flags]` on `Clay_TransitionProperty`)

@@ -6,9 +6,9 @@ namespace Clay_cs;
 internal class ClayManagedContext
 {
 	public nint ArenaMemory = default;
-	public ClayMeasureTextDelegate MeasureText = null!;
-	public ClayErrorDelegate ErrorHandler = null!;
-	public ClayQueryScrollOffsetDelegate QueryScrollOffset = null!;
+	public ClayMeasureTextDelegate? MeasureText;
+	public ClayErrorDelegate? ErrorHandler;
+	public ClayQueryScrollOffsetDelegate? QueryScrollOffset;
 	public readonly List<ClayOnHoverDelegate> OnHover = [];
 	public readonly Dictionary<Delegate, nint> TransitionCallbacks = new();
 }

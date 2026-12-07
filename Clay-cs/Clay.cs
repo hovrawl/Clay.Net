@@ -123,6 +123,16 @@ public static class Clay
 		ClayInterop.Clay_SetMeasureTextFunction(castPtr, userData);
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static unsafe void SetMeasureTextFunction(
+		delegate* unmanaged[Cdecl]<Clay_StringSlice, Clay_TextElementConfig*, void*, Clay_Dimensions> measureText,
+		void* userData = null)
+	{
+		var context = GetManagedContext();
+		context.MeasureText = null;
+		ClayInterop.Clay_SetMeasureTextFunction(measureText, userData);
+	}
+
 	public static unsafe Clay_Context* Initialize(
 		ClayArenaHandle handle,
 		Clay_Dimensions dimensions,
@@ -145,6 +155,39 @@ public static class Clay
 		};
 
 		return context;
+	}
+
+	public static unsafe Clay_Context* Initialize(
+		ClayArenaHandle handle,
+		Clay_Dimensions dimensions,
+		delegate* unmanaged[Cdecl]<Clay_ErrorData, void> errorHandler,
+		void* errorUserData = null)
+	{
+		var context = ClayInterop.Clay_Initialize(handle.Arena, dimensions, new Clay_ErrorHandler
+		{
+			errorHandlerFunction = errorHandler,
+			userData = errorUserData,
+		});
+
+		ClayContexts[(IntPtr)context] = new ClayManagedContext
+		{
+			ErrorHandler = null,
+			ArenaMemory = handle.Memory,
+		};
+
+		return context;
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static bool HasActiveTransitions()
+	{
+		return ClayInterop.Clay_HasActiveTransitions() != 0;
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static void ClearScrollContainers()
+	{
+		ClayInterop.Clay_ClearScrollContainers();
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
