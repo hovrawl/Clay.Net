@@ -13,17 +13,17 @@
 		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <Version>0.4.0</Version>
-		<Authors>Orcolom</Authors>
+        <Version>0.4.1</Version>
+		<Authors>hovrawl;Orcolom</Authors>
         <Description>Fully featured binding for clay.h
 GC safe, avoiding unneeded classes, and made as low level as possible</Description>
-        <RepositoryUrl>https://github.com/Orcolom/clay-cs/</RepositoryUrl>
+        <RepositoryUrl>https://github.com/hovrawl/Clay.Net</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
-		<PackageId>Orcolom.Clay_cs</PackageId>
+		<PackageId>Hovrawl.Clay.Net</PackageId>
 		<PackageLicenseFile>LICENSE.md</PackageLicenseFile>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageTags>clay, layout, clay.h, binding</PackageTags>
-        <PackageProjectUrl>https://github.com/Orcolom/clay-cs/</PackageProjectUrl>
+        <PackageProjectUrl>https://github.com/hovrawl/Clay.Net</PackageProjectUrl>
 		<EnablePackageValidation>true</EnablePackageValidation>
 	</PropertyGroup>
 
