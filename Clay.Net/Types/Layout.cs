@@ -46,6 +46,11 @@ public struct SizingAxis
     public float Min;
     public float Max;
 
+    // Extension (not in upstream Clay, PORTING.md D4). When true, the element can shrink below the minimum
+    // size of its contents, down to Min, like a CSS flex item with min-width set explicitly. The contents keep
+    // their size and overflow; draw them clipped or ellipsized. False (the default) is upstream behaviour.
+    public bool ShrinkPastContent;
+
     public float Percent
     {
         readonly get => Min;
@@ -58,13 +63,21 @@ public struct SizingAxis
     // clay.h: CLAY_SIZING_GROW(min, max)
     public static SizingAxis Grow(float min = 0, float max = 0) => new() { Type = SizingType.Grow, Min = min, Max = max };
 
+    // Extension: sized to its contents like Fit, but can shrink below them down to min when space runs out.
+    // The equivalent of CSS "flex: 0 1 auto; min-width: <min>".
+    public static SizingAxis FitShrink(float min = 0, float max = 0) => new() { Type = SizingType.Fit, Min = min, Max = max, ShrinkPastContent = true };
+
+    // Extension: fills free space like Grow, and can shrink below its contents down to min.
+    // The equivalent of CSS "flex: 1 1 auto; min-width: <min>".
+    public static SizingAxis GrowShrink(float min = 0, float max = 0) => new() { Type = SizingType.Grow, Min = min, Max = max, ShrinkPastContent = true };
+
     // clay.h: CLAY_SIZING_FIXED(size)
     public static SizingAxis Fixed(float size) => new() { Type = SizingType.Fixed, Min = size, Max = size };
 
     // clay.h: CLAY_SIZING_PERCENT(percentOfParent), expects 0-1.
     public static SizingAxis PercentOf(float percentOfParent) => new() { Type = SizingType.Percent, Min = percentOfParent };
 
-    public override readonly string ToString() => Type == SizingType.Percent ? $"Percent({Percent})" : $"{Type}({Min}, {Max})";
+    public override readonly string ToString() => Type == SizingType.Percent ? $"Percent({Percent})" : $"{Type}{(ShrinkPastContent ? "Shrink" : "")}({Min}, {Max})";
 }
 
 // clay.h: Clay_Sizing

@@ -176,10 +176,9 @@ That is the whole **P1** set.
 
 In rough order of value to ScratchGround:
 
-1. **Grow-and-shrink sizing as a first-class option.** Today a Fit label that must be
-   able to shrink gets a hidden clip child. In the port this becomes an explicit sizing
-   flag (natural size, can shrink to a minimum), and the clip trick goes away. This is a
-   **deliberate extension** and is listed below.
+1. **Grow-and-shrink sizing as a first-class option** (done, D4). Today a Fit label that must be
+   able to shrink gets a hidden clip child. The port adds `FitShrink` / `GrowShrink`
+   (natural size, can shrink to a minimum), so the clip trick can go away.
 2. **Clay's own text wrapping** (2583–2637 plus the measure cache). Removes the adapter's
    second layout pass for wrapped text.
 3. **Percent sizing and min/max** on Grow/Fit (already in Clay, unused by the adapter).
@@ -203,7 +202,7 @@ for a porting bug when diffing.
 | D1 | No arena, no max element count, no clip-table size. Capacity errors never fire. | Managed memory; removes the 100-clip and 2047-element limits. |
 | D2 | No global current context; `ClayContext` is an instance. | Thread-safety and testability. |
 | D3 | Strings are .NET `string`s and `TextSlice`s; the text measurement cache is keyed by (text, font id, size, letter spacing) instead of a 32-bit hash. | No hash collisions, no static-string pointer hashing. |
-| D4 | (planned) Shrinkable sizing flag. | Feature 1 above. Off by default so parity tests still match upstream. |
+| D4 | `SizingAxis.ShrinkPastContent` with `SizingAxis.FitShrink(min, max)` and `SizingAxis.GrowShrink(min, max)`: the element's minimum size is its configured `Min`, not its contents' minimum, so it gives up space to siblings like a CSS flex item with an explicit `min-width`. Applied in `CloseElement`. | Feature 1 above. Off by default, so parity with upstream is unaffected. Tests: `Clay.Net.Parity/ExtensionTests.cs`. |
 | D5 | The grow and shrink loops in `SizeContainersAlongAxis` stop when an iteration changes nothing. | Upstream spins forever there when a resizable child has a negative size (for example a percent child of a parent smaller than its own padding). Found by the parity sweep (seeds 4133 and 5291). Behaviour is unchanged for every layout upstream finishes. Worth reporting upstream. |
 | D6 | Elements re-added during an exit transition keep the clip id they were cloned with. | Upstream reads a stale slot of `layoutElementClipElementIds`. It only affects hit-testing of exiting elements, which is skipped anyway. |
 | D7 | Element pointers become references to pooled element objects; children are (list, start, count) slices. | Same lifetime rules as upstream's per-frame arrays. |

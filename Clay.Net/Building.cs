@@ -346,6 +346,16 @@ public sealed partial class ClayContext
             openLayoutElement.Dimensions.Height = 0;
         }
 
+        // Extension (PORTING.md D4): let the element shrink below its contents, down to the configured minimum.
+        if (layoutConfig.Sizing.Width.ShrinkPastContent && layoutConfig.Sizing.Width.Type != SizingType.Percent)
+        {
+            openLayoutElement.MinDimensions.Width = Min(layoutConfig.Sizing.Width.Min, layoutConfig.Sizing.Width.Max);
+        }
+        if (layoutConfig.Sizing.Height.ShrinkPastContent && layoutConfig.Sizing.Height.Type != SizingType.Percent)
+        {
+            openLayoutElement.MinDimensions.Height = Min(layoutConfig.Sizing.Height.Min, layoutConfig.Sizing.Height.Max);
+        }
+
         UpdateAspectRatioBox(openLayoutElement);
 
         bool elementIsFloating = openLayoutElement.Config.Floating.AttachTo != FloatingAttachToElement.None;
