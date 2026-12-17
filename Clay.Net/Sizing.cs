@@ -8,6 +8,10 @@ namespace Clay.Net;
 // Grow / shrink / percent sizing: clay.h lines 2272-2513.
 public sealed partial class ClayContext
 {
+    // Counts layouts where upstream Clay would not terminate (PORTING.md D5). Parity tests use it to
+    // skip the native run, which would hang.
+    internal int upstreamHangGuardTrips;
+
     // clay.h: Clay__GetElementSizing
     private static SizingAxis GetElementSizing(LayoutElement element, bool xAxis)
     {
@@ -191,6 +195,8 @@ public sealed partial class ClayContext
                                 }
                             }
                             widthToAdd = Max(widthToAdd, sizeToDistribute / resizableContainerBuffer.Count);
+                            float distributeBefore = sizeToDistribute;
+                            int countBefore = resizableContainerBuffer.Count;
                             for (int childIndex = 0; childIndex < resizableContainerBuffer.Count; childIndex++)
                             {
                                 LayoutElement child = resizableContainerBuffer[childIndex];
@@ -207,6 +213,14 @@ public sealed partial class ClayContext
                                     }
                                     sizeToDistribute -= childSize - previousWidth;
                                 }
+                            }
+                            if (sizeToDistribute == distributeBefore && resizableContainerBuffer.Count == countBefore)
+                            {
+                                // PORTING.md D5: an iteration that changes nothing repeats forever upstream. This happens
+                                // when a resizable child has a negative size (e.g. a percent child of a parent smaller
+                                // than its own padding): it pins widthToAdd at zero or matches no child at all.
+                                upstreamHangGuardTrips++;
+                                break;
                             }
                         }
                     }
@@ -246,6 +260,8 @@ public sealed partial class ClayContext
                                 }
                             }
                             widthToAdd = Min(widthToAdd, sizeToDistribute / resizableContainerBuffer.Count);
+                            float distributeBefore = sizeToDistribute;
+                            int countBefore = resizableContainerBuffer.Count;
                             for (int childIndex = 0; childIndex < resizableContainerBuffer.Count; childIndex++)
                             {
                                 LayoutElement child = resizableContainerBuffer[childIndex];
@@ -262,6 +278,11 @@ public sealed partial class ClayContext
                                     }
                                     sizeToDistribute -= childSize - previousWidth;
                                 }
+                            }
+                            if (sizeToDistribute == distributeBefore && resizableContainerBuffer.Count == countBefore)
+                            {
+                                upstreamHangGuardTrips++; // PORTING.md D5
+                                break;
                             }
                         }
                     }

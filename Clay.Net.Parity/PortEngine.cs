@@ -64,7 +64,21 @@ public sealed class PortEngine : IEngine
         {
             context.OpenElement();
         }
-        context.ConfigureOpenElement(node.Decl);
+        ElementDeclaration decl = node.Decl;
+        if (node.Transition != TransitionPreset.None)
+        {
+            decl.Transition.Handler = Transitions.EaseOut;
+            decl.Transition.Duration = TransitionStates.Duration;
+            decl.Transition.Properties = TransitionStates.Properties;
+            if (node.Transition == TransitionPreset.EaseOutEnterExit)
+            {
+                decl.Transition.Enter.SetInitialState = TransitionStates.Enter;
+                decl.Transition.Enter.Trigger = TransitionEnterTriggerType.TriggerOnFirstParentFrame;
+                decl.Transition.Exit.SetFinalState = TransitionStates.Exit;
+                decl.Transition.Exit.SiblingOrdering = ExitTransitionSiblingOrdering.NaturalOrder;
+            }
+        }
+        context.ConfigureOpenElement(decl);
         foreach (Node child in node.Children)
         {
             Emit(child);

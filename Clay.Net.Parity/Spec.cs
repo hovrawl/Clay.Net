@@ -10,6 +10,7 @@ public sealed class Node
     public List<Node> Children = [];
     public string? Text; // non-null => text leaf
     public TextElementConfig TextConfig;
+    public TransitionPreset Transition; // applied on top of Decl.Transition by each engine
 
     public static Node El(string? id, ElementDeclaration decl, params Node[] children) =>
         new() { Id = id, Decl = decl, Children = [.. children] };
@@ -48,5 +49,35 @@ public static class FakeFont
             width += (5 + (c % 7)) * scale + letterSpacing;
         }
         return new Dimensions(width, MathF.Round(20 * scale));
+    }
+}
+
+// Transition callbacks can't be shared between engines as delegates, so trees name a preset and each
+// engine supplies its own equivalent callbacks (managed for the port, unmanaged for native Clay).
+public enum TransitionPreset
+{
+    None,
+    EaseOut, // handler only: animates moves, resizes and colour changes
+    EaseOutEnterExit, // also slides in from the left on enter and shrinks to nothing on exit
+}
+
+public static class TransitionStates
+{
+    public const TransitionProperty Properties = TransitionProperty.BoundingBox | TransitionProperty.BackgroundColor;
+    public const float Duration = 0.2f;
+
+    public static TransitionData Enter(TransitionData target, TransitionProperty properties)
+    {
+        target.BoundingBox.X -= 50;
+        target.BackgroundColor.A = 0;
+        return target;
+    }
+
+    public static TransitionData Exit(TransitionData initial, TransitionProperty properties)
+    {
+        initial.BoundingBox.Width = 0;
+        initial.BoundingBox.Height = 0;
+        initial.BackgroundColor.A = 0;
+        return initial;
     }
 }

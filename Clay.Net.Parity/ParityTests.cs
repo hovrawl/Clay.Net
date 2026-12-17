@@ -33,6 +33,20 @@ public sealed class ParityTests(ITestOutputHelper output)
         AssertSame(tree, frames, generator.Ids, $"seed {seed}");
     }
 
+    // Seed 4133 makes upstream Clay spin forever in the shrink loop of Clay__SizeContainersAlongAxis
+    // (a percent child of a parent smaller than its own padding ends up with a negative height).
+    [Fact]
+    public void PortTerminatesWhereUpstreamHangs()
+    {
+        Generator generator = new(4133);
+        List<Node> tree = generator.Tree();
+        using PortEngine port = new(new Dimensions(800, 600));
+        Random random = new(4133 * 7919);
+        Dimensions size = new(random.Next(200, 1000), random.Next(150, 800));
+        port.Run(tree, new FrameInput(size, new Vector2(-1, -1), false, default), generator.Ids);
+        Assert.True(port.Context.upstreamHangGuardTrips > 0);
+    }
+
     [Fact]
     public void ShrinkingGrowAndFitSiblings()
     {
@@ -81,49 +95,99 @@ public sealed class ParityTests(ITestOutputHelper output)
         AssertSame([list], frames, ["list", "item0", "item9"], "scroll");
     }
 
+    [Theory]
+    [InlineData(TransitionPreset.EaseOut)]
+    [InlineData(TransitionPreset.EaseOutEnterExit)]
+    public void TransitionsMatchNative(TransitionPreset preset)
+    {
+        ElementDeclaration column = default;
+        column.Layout.Sizing = new Sizing(SizingAxis.Fixed(300), SizingAxis.Grow());
+        column.Layout.LayoutDirection = LayoutDirection.TopToBottom;
+        column.Layout.ChildGap = 6;
+        column.Layout.Padding = Padding.All(10);
+        List<Node> Tree(string[] items, float wideWidth)
+        {
+            Node root = Node.El("column", column);
+            foreach (string item in items)
+            {
+                ElementDeclaration d = default;
+                d.Layout.Sizing = new Sizing(item == "c" ? SizingAxis.Fixed(wideWidth) : SizingAxis.Grow(), SizingAxis.Fixed(30));
+                d.BackgroundColor = item == "c" && wideWidth > 100 ? new Color(200, 10, 10, 255) : new Color(10, 200, 10, 255);
+                Node child = Node.El(item, d, Node.El(item + "-inner", new ElementDeclaration { BackgroundColor = new Color(1, 1, 1, 255), Layout = new LayoutConfig { Sizing = new Sizing(SizingAxis.Fixed(10), SizingAxis.Fixed(10)) } }));
+                child.Transition = preset;
+                root.Children.Add(child);
+            }
+            return [root];
+        }
+        string[][] script = [["a", "b", "c"], ["a", "b", "c"], ["a", "c"], ["a", "c"], ["a", "c"], ["c", "a", "d"], ["c", "a", "d"], ["c", "a", "d"], ["c", "a", "d"], ["c", "d"], ["c", "d"], ["c", "d"], ["c", "d"], ["c", "d"], ["c", "d"]];
+        using NativeEngine native = new(new Dimensions(500, 400));
+        using PortEngine port = new(new Dimensions(500, 400));
+        string[] ids = ["column", "a", "b", "c", "d", "a-inner", "c-inner"];
+        for (int f = 0; f < script.Length; f++)
+        {
+            List<Node> tree = Tree(script[f], f >= 3 ? 220 : 80);
+            FrameInput input = new(new Dimensions(500, 400), new Vector2(40, 40), false, default, 0.05f);
+            CompareFrame(native.Run(tree, input, ids), port.Run(tree, input, ids), $"{preset}, frame {f}");
+            Assert.Equal(NativeHasActiveTransitions(), port.Context.HasActiveTransitions);
+        }
+    }
+
+    private static bool NativeHasActiveTransitions() => Clay_cs.Clay.HasActiveTransitions();
+
     private void AssertSame(List<Node> tree, FrameInput[] frames, IReadOnlyCollection<string> ids, string label)
     {
         using NativeEngine native = new(frames[0].Size);
         using PortEngine port = new(frames[0].Size);
         for (int f = 0; f < frames.Length; f++)
         {
-            FrameResult expected = native.Run(tree, frames[f], ids);
             FrameResult actual = port.Run(tree, frames[f], ids);
             string where = $"{label}, frame {f}";
-            Assert.True(expected.Errors.SequenceEqual(actual.Errors), $"{where}: errors native=[{string.Join(",", expected.Errors)}] port=[{string.Join(",", actual.Errors)}]");
-            if (expected.Commands.Count != actual.Commands.Count)
+            if (port.Context.upstreamHangGuardTrips > 0)
+            {
+                // Upstream Clay never returns from this layout (PORTING.md D5), so there is nothing to compare.
+                output.WriteLine($"{where}: upstream would hang here; the port terminated. Remaining frames skipped.");
+                return;
+            }
+            FrameResult expected = native.Run(tree, frames[f], ids);
+            CompareFrame(expected, actual, where);
+        }
+    }
+
+    private void CompareFrame(FrameResult expected, FrameResult actual, string where)
+    {
+        Assert.True(expected.Errors.SequenceEqual(actual.Errors), $"{where}: errors native=[{string.Join(",", expected.Errors)}] port=[{string.Join(",", actual.Errors)}]");
+        if (expected.Commands.Count != actual.Commands.Count)
+        {
+            Dump(expected, actual);
+        }
+        Assert.True(expected.Commands.Count == actual.Commands.Count, $"{where}: command count native={expected.Commands.Count} port={actual.Commands.Count}");
+        for (int i = 0; i < expected.Commands.Count; i++)
+        {
+            Command e = expected.Commands[i];
+            Command a = actual.Commands[i];
+            bool same = e.Type == a.Type && e.Id == a.Id && e.Z == a.Z && e.Text == a.Text &&
+                        Near(e.X, a.X) && Near(e.Y, a.Y) && Near(e.W, a.W) && Near(e.H, a.H);
+            if (!same)
             {
                 Dump(expected, actual);
             }
-            Assert.True(expected.Commands.Count == actual.Commands.Count, $"{where}: command count native={expected.Commands.Count} port={actual.Commands.Count}");
-            for (int i = 0; i < expected.Commands.Count; i++)
-            {
-                Command e = expected.Commands[i];
-                Command a = actual.Commands[i];
-                bool same = e.Type == a.Type && e.Id == a.Id && e.Z == a.Z && e.Text == a.Text &&
-                            Near(e.X, a.X) && Near(e.Y, a.Y) && Near(e.W, a.W) && Near(e.H, a.H);
-                if (!same)
-                {
-                    Dump(expected, actual);
-                }
-                Assert.True(same, $"{where}: command {i} native={e} port={a}");
-            }
-            foreach ((string id, (bool found, BoundingBox box)) in expected.Elements)
-            {
-                (bool found, BoundingBox box) other = actual.Elements[id];
-                Assert.True(found == other.found && Near(box, other.box), $"{where}: element {id} native={box} ({found}) port={other.box} ({other.found})");
-            }
-            Assert.True(expected.Scroll.Keys.SequenceEqual(actual.Scroll.Keys), $"{where}: scroll containers differ");
-            foreach ((string id, var s) in expected.Scroll)
-            {
-                var other = actual.Scroll[id];
-                Assert.True(Near(s.Position.X, other.Position.X) && Near(s.Position.Y, other.Position.Y) &&
-                            Near(s.Content.Width, other.Content.Width) && Near(s.Content.Height, other.Content.Height),
-                    $"{where}: scroll {id} native={s} port={other}");
-            }
-            Assert.True(expected.PointerOver.SequenceEqual(actual.PointerOver),
-                $"{where}: pointer over native=[{string.Join(",", expected.PointerOver)}] port=[{string.Join(",", actual.PointerOver)}]");
+            Assert.True(same, $"{where}: command {i} native={e} port={a}");
         }
+        foreach ((string id, (bool found, BoundingBox box)) in expected.Elements)
+        {
+            (bool found, BoundingBox box) other = actual.Elements[id];
+            Assert.True(found == other.found && Near(box, other.box), $"{where}: element {id} native={box} ({found}) port={other.box} ({other.found})");
+        }
+        Assert.True(expected.Scroll.Keys.SequenceEqual(actual.Scroll.Keys), $"{where}: scroll containers differ");
+        foreach ((string id, var s) in expected.Scroll)
+        {
+            var other = actual.Scroll[id];
+            Assert.True(Near(s.Position.X, other.Position.X) && Near(s.Position.Y, other.Position.Y) &&
+                        Near(s.Content.Width, other.Content.Width) && Near(s.Content.Height, other.Content.Height),
+                $"{where}: scroll {id} native={s} port={other}");
+        }
+        Assert.True(expected.PointerOver.SequenceEqual(actual.PointerOver),
+            $"{where}: pointer over native=[{string.Join(",", expected.PointerOver)}] port=[{string.Join(",", actual.PointerOver)}]");
     }
 
     private void Dump(FrameResult expected, FrameResult actual)

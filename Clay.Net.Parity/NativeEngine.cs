@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using Clay_cs;
 using Native = Clay_cs.Clay;
@@ -83,12 +85,52 @@ public sealed unsafe class NativeEngine : IEngine
             return;
         }
         using ClayElement element = node.Id is not null ? Native.OpenElement(Native.Id(node.Id)) : Native.OpenElement();
-        Native.ConfigureOpenElement(ToNative(node.Decl));
+        Clay_ElementDeclaration decl = ToNative(node.Decl);
+        if (node.Transition != TransitionPreset.None)
+        {
+            decl.transition.handler = Native.EaseOutHandler;
+            decl.transition.duration = TransitionStates.Duration;
+            decl.transition.properties = (Clay_TransitionProperty)TransitionStates.Properties;
+            if (node.Transition == TransitionPreset.EaseOutEnterExit)
+            {
+                decl.transition.enter.setInitialState = &EnterState;
+                decl.transition.enter.trigger = Clay_TransitionEnterTriggerType.CLAY_TRANSITION_ENTER_TRIGGER_ON_FIRST_PARENT_FRAME;
+                decl.transition.exit.setFinalState = &ExitState;
+                decl.transition.exit.siblingOrdering = Clay_ExitTransitionSiblingOrdering.CLAY_EXIT_TRANSITION_ORDERING_NATURAL_ORDER;
+            }
+        }
+        Native.ConfigureOpenElement(decl);
         foreach (Node child in node.Children)
         {
             Emit(child);
         }
     }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static Clay_TransitionData EnterState(Clay_TransitionData target, Clay_TransitionProperty properties) =>
+        ToNative(TransitionStates.Enter(FromNative(target), (TransitionProperty)properties));
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static Clay_TransitionData ExitState(Clay_TransitionData initial, Clay_TransitionProperty properties) =>
+        ToNative(TransitionStates.Exit(FromNative(initial), (TransitionProperty)properties));
+
+    private static TransitionData FromNative(Clay_TransitionData d) => new()
+    {
+        BoundingBox = new Clay.Net.BoundingBox(d.boundingBox.x, d.boundingBox.y, d.boundingBox.width, d.boundingBox.height),
+        BackgroundColor = new Clay.Net.Color(d.backgroundColor.r, d.backgroundColor.g, d.backgroundColor.b, d.backgroundColor.a),
+        OverlayColor = new Clay.Net.Color(d.overlayColor.r, d.overlayColor.g, d.overlayColor.b, d.overlayColor.a),
+        BorderColor = new Clay.Net.Color(d.borderColor.r, d.borderColor.g, d.borderColor.b, d.borderColor.a),
+        BorderWidth = new BorderWidth(d.borderWidth.left, d.borderWidth.right, d.borderWidth.top, d.borderWidth.bottom, d.borderWidth.betweenChildren),
+    };
+
+    private static Clay_TransitionData ToNative(TransitionData d) => new()
+    {
+        boundingBox = new Clay_BoundingBox { x = d.BoundingBox.X, y = d.BoundingBox.Y, width = d.BoundingBox.Width, height = d.BoundingBox.Height },
+        backgroundColor = C(d.BackgroundColor),
+        overlayColor = C(d.OverlayColor),
+        borderColor = C(d.BorderColor),
+        borderWidth = new Clay_BorderWidth { left = d.BorderWidth.Left, right = d.BorderWidth.Right, top = d.BorderWidth.Top, bottom = d.BorderWidth.Bottom, betweenChildren = d.BorderWidth.BetweenChildren },
+    };
 
     private static Clay_Color C(Clay.Net.Color c) => new() { r = c.R, g = c.G, b = c.B, a = c.A };
 
