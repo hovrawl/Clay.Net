@@ -1,3 +1,7 @@
+# 0.5.2
+- Added: `Clay.SetMaxClipContainerCount(int)`, `Clay.GetMaxClipContainerCount()` and `Clay.MinMemorySizeWithClipContainers(int)` native exports. clay.h fixes the clip/scroll container table at 100 entries, and every clipped element uses one per frame, so more than 100 clips in a layout raised `CLAY_ERROR_TYPE_INTERNAL_ERROR`. The table can now be sized by the host (for example to the element limit) without changing clay.h
+- Native library rebuilt with Zig 0.13.0, `-Doptimize=ReleaseFast`
+
 # 0.5.1
 - Added: `Clay.HasActiveTransitions()` native export to check whether any transition in the current context is non-idle (for demand-driven frame scheduling)
 - Added: `Clay.ClearScrollContainers()` native export to clear accumulated scroll/clip container entries without reinitializing the arena or wiping transition state

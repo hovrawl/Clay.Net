@@ -190,6 +190,34 @@ public static class Clay
 		ClayInterop.Clay_ClearScrollContainers();
 	}
 
+	/// <summary>
+	/// Arena size for <c>Initialize</c> followed by
+	/// <see cref="SetMaxClipContainerCount"/> with <paramref name="count"/>. Uses the current element limits, like <see cref="MinMemorySize"/>.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static uint MinMemorySizeWithClipContainers(int count)
+	{
+		return ClayInterop.Clay_MinMemorySizeWithClipContainers(count);
+	}
+
+	/// <summary>
+	/// Sizes the clip/scroll container table, which clay.h fixes at 100. Every clipped element uses one entry
+	/// per frame. Call after Initialize and between layouts, with an arena sized by
+	/// <see cref="MinMemorySizeWithClipContainers"/>. Returns false, changing nothing, when the arena has no room.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static bool SetMaxClipContainerCount(int count)
+	{
+		return ClayInterop.Clay_SetMaxClipContainerCount(count) != 0;
+	}
+
+	/// <summary>Capacity of the clip/scroll container table (100 unless changed).</summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static int GetMaxClipContainerCount()
+	{
+		return ClayInterop.Clay_GetMaxClipContainerCount();
+	}
+
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void SetCullingEnabled(bool state)
 	{
