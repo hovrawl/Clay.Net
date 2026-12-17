@@ -4,8 +4,8 @@ This repository holds two separate things:
 
 | Project | Package | What it is |
 |---|---|---|
-| `Clay-cs/` | `Hovrawl.Clay.Net` | The existing binding: P/Invoke to the native `clay.dll` built from upstream `clay.h`. It is kept unchanged and is the **reference** the port is checked against. |
-| `Clay.Net/` | `Hovrawl.Clay` (name to confirm) | A **managed port** of Clay's layout engine. Pure C#, no native code, no arena, no fixed element caps. This is what ScratchGround.Ui will consume. |
+| `Clay-cs/` | `Hovrawl.Clay.Net.C-Binding` (published as `Hovrawl.Clay.Net` up to 0.5.1) | The existing binding: P/Invoke to the native `clay.dll` built from upstream `clay.h`. It is kept unchanged and is the **reference** the port is checked against. |
+| `Clay.Net/` | `Hovrawl.Clay.Net` (from 0.6.0; 0.1.0 was briefly published as `Hovrawl.Clay`) | A **managed port** of Clay's layout engine. Pure C#, no native code, no arena, no fixed element caps. This is what ScratchGround.Ui will consume. |
 | `Clay.Net.Parity/` | (test only) | Runs the same layout trees through both and asserts identical bounding boxes. |
 
 The port is a translation, not a redesign: each C# method keeps the upstream
@@ -231,7 +231,7 @@ Run with `dotnet test Clay.Net.Parity`. Set `CLAY_PARITY_SEEDS` (default 300) fo
 
 
 - A shared set of layout fixtures (trees of declarations plus a fake text measurer)
-  runs through `Hovrawl.Clay.Net` and the port, and every element's bounding box must
+  runs through the binding (`Hovrawl.Clay.Net.C-Binding`) and the port, and every element's bounding box must
   match exactly (floats compared with a tiny tolerance).
 - Fixtures cover each P1 row, then each P2 row as it is ported.
 - Randomised trees (fuzzing) catch cases the hand-written fixtures miss.

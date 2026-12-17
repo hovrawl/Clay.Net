@@ -1,3 +1,7 @@
+# Package rename (2026-12-18)
+- `Hovrawl.Clay.Net` is now the managed C# port (`Clay.Net/`), starting at 0.6.0. It has no native code; see PORTING.md.
+- The native binding (`Clay-cs/`) is now published as `Hovrawl.Clay.Net.C-Binding`, keeping its own version (0.5.1). Earlier binding versions stay on the feed as `Hovrawl.Clay.Net` 0.5.1 and below.
+
 # 0.5.1
 - Added: `Clay.HasActiveTransitions()` native export to check whether any transition in the current context is non-idle (for demand-driven frame scheduling)
 - Added: `Clay.ClearScrollContainers()` native export to clear accumulated scroll/clip container entries without reinitializing the arena or wiping transition state

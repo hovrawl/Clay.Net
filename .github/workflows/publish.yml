@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Optional package version override (defaults to Clay-cs.csproj <Version>)'
+        description: 'Optional package version override (binding only; defaults to Clay-cs.csproj <Version>)'
         required: false
         type: string
   push:
@@ -60,7 +60,7 @@ jobs:
             $versionArg = @("-p:PackageVersion=$($Matches[1])")
           }
           dotnet pack Clay-cs/Clay-cs.csproj --configuration Release --no-build --output "${{ env.NuGetDirectory }}" @versionArg
-          # The managed port (Hovrawl.Clay) is versioned on its own, from Clay.Net/Clay.Net.csproj.
+          # The managed port (Hovrawl.Clay.Net) is versioned on its own; the binding is Hovrawl.Clay.Net.C-Binding, from Clay.Net/Clay.Net.csproj.
           dotnet pack Clay.Net/Clay.Net.csproj --configuration Release --no-build --output "${{ env.NuGetDirectory }}"
 
       - name: Upload package artifact
