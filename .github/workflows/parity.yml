@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+name: Clay.Net parity
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: 'Number of random layouts to compare (default 300)'
+        required: false
+        type: string
+
+jobs:
+  parity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+
+      - name: Test (port vs native Clay)
+        env:
+          CLAY_PARITY_SEEDS: ${{ inputs.seeds || '2000' }}
+        run: dotnet test Clay.Net.Parity --configuration Release --blame-hang --blame-hang-timeout 2m

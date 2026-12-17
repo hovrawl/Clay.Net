@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+        <RootNamespace>Clay.Net</RootNamespace>
+        <AssemblyName>Clay.Net</AssemblyName>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+        <IsAotCompatible>true</IsAotCompatible>
+        <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+        <Deterministic>true</Deterministic>
+        <Version>0.1.0</Version>
+        <PackageId>Hovrawl.Clay</PackageId>
+        <Authors>hovrawl</Authors>
+        <Description>A managed C# port of the Clay layout engine (https://github.com/nicbarker/clay). No native code.</Description>
+        <RepositoryUrl>https://github.com/hovrawl/Clay.Net</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageLicenseFile>LICENSE-clay.md</PackageLicenseFile>
+        <PackageTags>clay, layout, ui, flexbox</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="LICENSE-clay.md" Pack="true" PackagePath="\" />
+        <InternalsVisibleTo Include="Clay.Net.Parity" />
+    </ItemGroup>
+
+</Project>
