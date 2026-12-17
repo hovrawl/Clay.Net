@@ -39,4 +39,9 @@
         <Exec Command="cc -std=c99 -O2 -ffp-contract=off -fPIC -shared -o &quot;$(NativeClayOutput)&quot; &quot;$(NativeClaySource)&quot;" />
     </Target>
 
+    <!-- On Windows use the binding's prebuilt Clay.dll; copy it next to the test assembly so DllImport finds it. -->
+    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+        <None Include="..\Clay-cs\runtimes\win-x64\native\Clay.dll" Link="Clay.dll" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>
