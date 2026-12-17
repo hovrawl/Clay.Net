@@ -46,7 +46,9 @@ jobs:
             9.0.x
 
       - name: Restore & Build
-        run: dotnet build Clay-cs/Clay-cs.csproj --configuration Release
+        run: |
+          dotnet build Clay-cs/Clay-cs.csproj --configuration Release
+          dotnet build Clay.Net/Clay.Net.csproj --configuration Release
 
       - name: Pack NuGet package
         shell: pwsh
@@ -58,6 +60,8 @@ jobs:
             $versionArg = @("-p:PackageVersion=$($Matches[1])")
           }
           dotnet pack Clay-cs/Clay-cs.csproj --configuration Release --no-build --output "${{ env.NuGetDirectory }}" @versionArg
+          # The managed port (Hovrawl.Clay) is versioned on its own, from Clay.Net/Clay.Net.csproj.
+          dotnet pack Clay.Net/Clay.Net.csproj --configuration Release --no-build --output "${{ env.NuGetDirectory }}"
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
