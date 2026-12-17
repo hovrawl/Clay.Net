@@ -13,8 +13,8 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <NoWarn>$(NoWarn);CS1591</NoWarn>
         <Deterministic>true</Deterministic>
-        <Version>0.1.0</Version>
-        <PackageId>Hovrawl.Clay</PackageId>
+        <Version>0.6.0</Version>
+        <PackageId>Hovrawl.Clay.Net</PackageId>
         <Authors>hovrawl</Authors>
         <Description>A managed C# port of the Clay layout engine (https://github.com/nicbarker/clay). No native code.</Description>
         <RepositoryUrl>https://github.com/hovrawl/Clay.Net</RepositoryUrl>

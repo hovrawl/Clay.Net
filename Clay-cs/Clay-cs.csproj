@@ -19,7 +19,7 @@
 GC safe, avoiding unneeded classes, and made as low level as possible</Description>
         <RepositoryUrl>https://github.com/hovrawl/Clay.Net</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
-		<PackageId>Hovrawl.Clay.Net</PackageId>
+		<PackageId>Hovrawl.Clay.Net.C-Binding</PackageId>
 		<PackageLicenseFile>LICENSE.md</PackageLicenseFile>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageTags>clay, layout, clay.h, binding</PackageTags>
